@@ -5,3 +5,4 @@ pytest
 python-dotenv
 sentence-transformers
 chromadb
+rank_bm25
