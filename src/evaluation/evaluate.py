@@ -1,4 +1,5 @@
 import json
+import random
 from src.loader import load_jobs
 from src.matching.filters import hard_filter
 from src.evaluation.metrics import precision_at_k, hit_at_k, first_fit_rank, mean_fit_rank
@@ -11,6 +12,7 @@ def evaluate(ranker, profile, labels_path="data/eval/tune_labels.json", use_filt
     jobs_by_id = {job["id"]: job for job in jobs}
     fit_ids = {label["id"] for label in labels if label["fit"]}
     candidates = [jobs_by_id[label["id"]] for label in labels]
+    random.Random(0).shuffle(candidates)
 
     if use_filter:
         candidates, removed = hard_filter(candidates, profile)
