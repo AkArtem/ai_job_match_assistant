@@ -6,6 +6,7 @@ from google.genai import types
 
 load_dotenv()
 client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+MODEL = os.getenv("GEMINI_MODEL", "gemini-3.1-flash-lite")
 prompt = """Extract structured job posting data from the raw text.
 
 General rule:
@@ -33,7 +34,7 @@ Hours and languages:
 
 
 def extract_job(raw_text: str) -> Job:
-    response = client.models.generate_content(model="gemini-3.1-flash-lite", contents=f"{prompt}\n\nJob posting text:\n{raw_text}", config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=Job, temperature=0))
+    response = client.models.generate_content(model=MODEL, contents=f"{prompt}\n\nJob posting text:\n{raw_text}", config=types.GenerateContentConfig(response_mime_type="application/json", response_schema=Job, temperature=0))
     job_data = response.parsed
     job_data.raw_text = raw_text
     return job_data

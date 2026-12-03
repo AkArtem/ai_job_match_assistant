@@ -3,3 +3,5 @@ cv_data.txt
 __pycache__/
 *.pyc
 data/chroma/
+data/raw/new_jobs_dec.json
+karriere_harvest*.json
