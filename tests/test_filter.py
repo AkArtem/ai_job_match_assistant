@@ -8,6 +8,13 @@ profile = CandidateProfile(
     skills=["Python"],
     summary="test")
 
+profile2 = CandidateProfile(
+    german_level="B1",
+    english_level="C1",
+    max_hours_per_week=20,
+    skills=["Python"],
+    summary="test",
+    accepts_full_time=True)
 
 def make_job(**changes):
     job = {
@@ -26,6 +33,9 @@ def test_rank_cefr_levels():
     assert german_to_rank("B2") == 4
     assert german_to_rank("C1") == 5
     assert german_to_rank("C2") == 6
+    assert german_to_rank("Ausgezeichnete Deutschkenntnisse") == 6
+    assert german_to_rank("Muttersprachliches Deutsch") == 6
+    assert german_to_rank("sicheres Deutsch") == 5
 
 
 def test_rank_words():
@@ -97,6 +107,21 @@ def test_removes_full_time_underscore_and_german_vollzeit():
     assert removed == [("001", "employment_type"), ("002", "employment_type")]
 
 
+def test_removes_full_time_variants():
+    jobs = [
+        make_job(id="001", employment_type="Vollzeit (Festanstellung)"),
+        make_job(id="002", employment_type="Full Time"),
+        make_job(id="003", employment_type="Permanent"),
+    ]
+    kept, removed = hard_filter(jobs, profile)
+    assert kept == []
+    assert removed == [
+        ("001", "employment_type"),
+        ("002", "employment_type"),
+        ("003", "employment_type"),
+    ]
+
+
 def test_keeps_part_time_or_full_time():
     kept, removed = hard_filter([make_job(employment_type="Part Time/Full Time")], profile)
     assert len(kept) == 1
@@ -107,6 +132,21 @@ def test_keeps_mixed_vollzeit_and_teilzeit():
         [make_job(employment_type="Vollzeit, Teilzeit")], profile
     )
     assert len(kept) == 1
+    assert removed == []
+
+
+def test_keeps_voll_or_teilzeit():
+    kept, removed = hard_filter(
+        [make_job(employment_type="Voll- oder Teilzeit")], profile
+    )
+    assert len(kept) == 1
+    assert removed == []
+
+
+def test_employment_filter_only_checks_employment_type():
+    job = make_job(title="Full Time", description="Permanent Vollzeit role")
+    kept, removed = hard_filter([job], profile)
+    assert kept == [job]
     assert removed == []
 
 
@@ -158,5 +198,11 @@ def test_german_or_english_alternatives_are_not_required():
     kept, removed = hard_filter(
         [make_job(min_german="C1 oder Englisch")], profile
     )
+    assert len(kept) == 1
+    assert removed == []
+
+def test_full_time_kept_if_profile_accepts_full_time():
+    full_time_profile = profile.model_copy(update={"accepts_full_time": True})
+    kept, removed = hard_filter([make_job(employment_type="Vollzeit")], full_time_profile)
     assert len(kept) == 1
     assert removed == []

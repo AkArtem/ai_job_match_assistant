@@ -7,6 +7,7 @@ class CandidateProfile(BaseModel):
     max_hours_per_week: int
     skills: list[str]
     summary: str
+    accepts_full_time: bool = False
 
 MY_PROFILE = CandidateProfile(german_level="A2", english_level="C1", max_hours_per_week=20, skills=["Python", "Machine Learning", "Data Analysis", "SQL", "pandas", "scikit-learn", "streamlit"], summary="JKU AI student, projects in ML and data analysis, looking for a Werkstudent role in data/ML")
 if __name__ == "__main__":
