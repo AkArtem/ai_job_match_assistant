@@ -7,3 +7,4 @@ data/raw/new_jobs_dec.json
 karriere_harvest*.json
 data/*
 !data/eval/
+!data/public/
