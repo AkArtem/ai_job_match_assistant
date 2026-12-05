@@ -1,1 +1,182 @@
-[{"id": "005", "fit": true}, {"id": "008", "fit": true}, {"id": "001", "fit": true}, {"id": "002", "fit": true}, {"id": "024", "fit": true}, {"id": "032", "fit": false}, {"id": "038", "fit": false}, {"id": "031", "fit": false}, {"id": "015", "fit": false}, {"id": "014", "fit": false}, {"id": "007", "fit": false}, {"id": "004", "fit": false}, {"id": "006", "fit": false}]
+[
+  {
+    "id": "005",
+    "fit": true
+  },
+  {
+    "id": "008",
+    "fit": true
+  },
+  {
+    "id": "001",
+    "fit": true
+  },
+  {
+    "id": "002",
+    "fit": true
+  },
+  {
+    "id": "024",
+    "fit": true
+  },
+  {
+    "id": "032",
+    "fit": false
+  },
+  {
+    "id": "038",
+    "fit": false
+  },
+  {
+    "id": "031",
+    "fit": false
+  },
+  {
+    "id": "015",
+    "fit": false
+  },
+  {
+    "id": "014",
+    "fit": false
+  },
+  {
+    "id": "007",
+    "fit": false
+  },
+  {
+    "id": "004",
+    "fit": false
+  },
+  {
+    "id": "006",
+    "fit": false
+  },
+  {
+    "id": "062",
+    "fit": true
+  },
+  {
+    "id": "044",
+    "fit": true
+  },
+  {
+    "id": "085",
+    "fit": true
+  },
+  {
+    "id": "054",
+    "fit": true
+  },
+  {
+    "id": "055",
+    "fit": true
+  },
+  {
+    "id": "041",
+    "fit": true
+  },
+  {
+    "id": "045",
+    "fit": true
+  },
+  {
+    "id": "070",
+    "fit": false
+  },
+  {
+    "id": "097",
+    "fit": false
+  },
+  {
+    "id": "126",
+    "fit": false
+  },
+  {
+    "id": "076",
+    "fit": false
+  },
+  {
+    "id": "117",
+    "fit": false
+  },
+  {
+    "id": "078",
+    "fit": false
+  },
+  {
+    "id": "050",
+    "fit": false
+  },
+  {
+    "id": "052",
+    "fit": false
+  },
+  {
+    "id": "075",
+    "fit": false
+  },
+  {
+    "id": "107",
+    "fit": false
+  },
+  {
+    "id": "120",
+    "fit": false
+  },
+  {
+    "id": "067",
+    "fit": false
+  },
+  {
+    "id": "073",
+    "fit": false
+  },
+  {
+    "id": "133",
+    "fit": false
+  },
+  {
+    "id": "102",
+    "fit": false
+  },
+  {
+    "id": "113",
+    "fit": false
+  },
+  {
+    "id": "074",
+    "fit": false
+  },
+  {
+    "id": "040",
+    "fit": false
+  },
+  {
+    "id": "094",
+    "fit": false
+  },
+  {
+    "id": "116",
+    "fit": false
+  },
+  {
+    "id": "083",
+    "fit": false
+  },
+  {
+    "id": "112",
+    "fit": false
+  },
+  {
+    "id": "129",
+    "fit": false
+  },
+  {
+    "id": "079",
+    "fit": false
+  },
+  {
+    "id": "131",
+    "fit": false
+  }
+]
