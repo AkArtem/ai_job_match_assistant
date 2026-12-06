@@ -4,6 +4,7 @@ from src.retrieval.store import client, search
 from src.matching.filters import hard_filter
 from src.matching.profile import MY_PROFILE, PROFILE_B
 from pipeline import profile_to_text
+from src.generation.explain import explain_match
 
 st.set_page_config(page_title="AI Job Match Assistant", layout="wide")
 
@@ -33,6 +34,7 @@ DATASET_LABELS = {
     "Austria (165 jobs)": "Austria",
     "Germany (229 jobs)": "Germany",
 }
+LIMIT = 5
 choice = st.selectbox("Profile", list(PROFILES))
 dataset_label = st.selectbox("Dataset", list(DATASET_LABELS))
 dataset_name = DATASET_LABELS[dataset_label]
@@ -42,6 +44,11 @@ col = get_collection(collection_name)
 profile = PROFILES[choice]
 n = st.slider("Number of results", 3, 10, 5)
 clicked = st.button("Find matches", type="primary")
+
+if "explain_count" not in st.session_state:
+    st.session_state["explain_count"] = 0
+if "explanations" not in st.session_state:
+    st.session_state["explanations"] = {}
 
 if clicked:
     if col.count() == 0:
@@ -100,8 +107,25 @@ if "kept" in st.session_state:
             url = job.get("url")
             if url:
                 st.link_button("Open vacancy", url)
+            key = f"{st.session_state['result_profile']}_{job_id}"
+            explanations = st.session_state["explanations"]
+            if key in explanations:
+                result = explanations[key]
+                st.progress(result.match_score / 100, text=f"AI estimate: {result.match_score}/100 (not validated)")
+                st.write(result.summary)
+                st.write("**Matching skills:** " + (", ".join(result.matching_skills) or "none"))
+                st.write("**Skill gaps:** " + (", ".join(result.skill_gaps) or "none"))
+            elif st.button("Explain match", key=f"explain_{key}", disabled=st.session_state["explain_count"] >= LIMIT):
+                result_profile = PROFILES[st.session_state["result_profile"]]
+                try:
+                    explanations[key] = explain_match(result_profile, job)
+                    st.session_state["explain_count"] += 1
+                    st.rerun()
+                except Exception:
+                    st.warning("Explanation unavailable, try later")
             st.divider()
     st.write(f"Showing {len(displayed)} of {len(kept)} jobs")
+    st.caption(f"Explanations used: {st.session_state['explain_count']}/{LIMIT}")
 
     with st.expander(f"Filtered out: {len(removed)}"):
         if not removed:
