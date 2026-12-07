@@ -33,7 +33,7 @@ def evaluate(ranker, profile, labels_path="data/eval/tune_labels.json", use_filt
     }
 if __name__ == "__main__":
     from src.evaluation.rankers import rank_by_embeddings
-    from pipeline import MY_PROFILE
+    from src.matching.profile import MY_PROFILE
 
     results = evaluate(rank_by_embeddings, MY_PROFILE, use_filter=True)
     results_no_filter = evaluate(rank_by_embeddings, MY_PROFILE, use_filter=False)

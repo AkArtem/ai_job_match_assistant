@@ -1,10 +1,16 @@
+import re
+
 def rank_by_embeddings(jobs, profile):
     from src.retrieval.store import search, collection
     from pipeline import profile_to_text
 
     ids = {job["id"] for job in jobs}
     results = search(profile_to_text(profile), n=collection.count())
-    return [r["id"] for r in results if r["id"] in ids]
+    ranked_ids = [r["id"] for r in results if r["id"] in ids]
+    if len(ranked_ids) < len(jobs):
+        missing_count = len(jobs) - len(ranked_ids)
+        print(f"WARNING: embeddings index is missing {missing_count} jobs.")
+    return ranked_ids
 
 def rank_by_skill_overlap(jobs, profile):
     my_skills = {s.lower() for s in profile.skills}
@@ -20,8 +26,9 @@ def rank_by_bm25(jobs, profile):
     from src.retrieval.embedder import job_to_text
     from pipeline import profile_to_text
     from rank_bm25 import BM25Okapi
-    bm25 = BM25Okapi([job_to_text(job).lower().split() for job in jobs])
-    scores = bm25.get_scores(profile_to_text(profile).lower().split())
+    bm25 = BM25Okapi([re.findall(r"\w+", text.lower()) for text in [job_to_text(job) for job in jobs]])
+    query = re.findall(r"\w+", profile_to_text(profile).lower())
+    scores = bm25.get_scores(query)
     pairs = [(scores[i], jobs[i]["id"]) for i in range(len(jobs))]
     pairs.sort(key=lambda pair: pair[0], reverse=True)
     return [job_id for score, job_id in pairs]

@@ -1,4 +1,4 @@
-from src.evaluation.metrics import precision_at_k, hit_at_k, first_fit_rank, mean_fit_rank
+from src.evaluation.metrics import precision_at_k, hit_at_k, first_fit_rank, mean_fit_rank, fmt
 
 def test_precision_at_k():
     ranked_ids = ["001", "002", "003", "004", "005"]
@@ -35,3 +35,7 @@ def test_mean_fit_rank():
     assert mean_fit_rank(ranked_ids, fit_ids) == 3
     assert mean_fit_rank(ranked_ids, ["006"]) is None
     assert mean_fit_rank(ranked_ids, ["001", "003"]) == 2
+
+def test_fmt_handles_none_and_numbers():
+    assert fmt(None) == "-"
+    assert fmt(1.234) == "1.23"

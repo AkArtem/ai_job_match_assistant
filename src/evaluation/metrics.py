@@ -18,3 +18,6 @@ def mean_fit_rank(ranked_ids, fit_ids):
         if id in fit_ids:
             ids.append(i+1)
     return sum(ids)/len(ids) if ids else None
+
+def fmt(x):
+    return "-" if x is None else f"{x:.2f}"

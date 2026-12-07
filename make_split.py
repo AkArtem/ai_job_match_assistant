@@ -1,6 +1,11 @@
 import json
 import random
+import os
+import sys
 
+if os.path.exists("data/eval/tune_labels.json"):
+    print("tune_labels.json already exists")
+    sys.exit(1)
 
 with open("data/eval/labels.json", "r") as f:
     labels = json.load(f)
