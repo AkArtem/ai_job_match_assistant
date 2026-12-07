@@ -6,6 +6,7 @@ from src.matching.profile import MY_PROFILE
 from src.evaluation.metrics import precision_at_k, mean_fit_rank, fmt
 from src.evaluation.rankers import (
     rank_by_embeddings,
+    rank_by_exact_cosine,
     rank_by_skill_overlap,
     rank_by_bm25,
 )
@@ -23,6 +24,7 @@ candidates = [jobs_by_id[job_id] for job_id in topic]
 random.Random(0).shuffle(candidates)
 methods = {
     "embeddings": rank_by_embeddings,
+    "exact cosine": rank_by_exact_cosine,
     "skill overlap": rank_by_skill_overlap,
     "BM25": rank_by_bm25,
 }

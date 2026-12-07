@@ -3,6 +3,7 @@ from src.evaluation.evaluate import evaluate
 from src.evaluation.metrics import fmt
 from src.evaluation.rankers import (
     rank_by_embeddings,
+    rank_by_exact_cosine,
     rank_by_skill_overlap,
     rank_by_bm25,
 )
@@ -12,6 +13,7 @@ split = sys.argv[1] if len(sys.argv) > 1 else "tune"
 labels_path = f"data/eval/{split}_labels.json"
 methods = {
     "embeddings": rank_by_embeddings,
+    "exact cosine": rank_by_exact_cosine,
     "skill overlap": rank_by_skill_overlap,
     "BM25": rank_by_bm25,
 }

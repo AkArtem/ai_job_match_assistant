@@ -32,3 +32,17 @@ def rank_by_bm25(jobs, profile):
     pairs = [(scores[i], jobs[i]["id"]) for i in range(len(jobs))]
     pairs.sort(key=lambda pair: pair[0], reverse=True)
     return [job_id for score, job_id in pairs]
+
+def rank_by_exact_cosine(jobs, profile):
+    import numpy as np
+    from src.retrieval.embedder import embed, job_to_text
+    from pipeline import profile_to_text
+
+    job_texts = [job_to_text(job) for job in jobs]
+    job_vectors = np.array(embed(job_texts))
+    profile_vectors = np.array(embed([profile_to_text(profile)])[0])
+    job_vectors = job_vectors / np.linalg.norm(job_vectors, axis=1, keepdims=True)
+    profile_vectors = profile_vectors / np.linalg.norm(profile_vectors)
+    scores = job_vectors @ profile_vectors
+    order = np.argsort(scores)[::-1]
+    return [jobs[i]["id"] for i in order]
