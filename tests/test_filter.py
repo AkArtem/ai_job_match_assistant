@@ -1,3 +1,4 @@
+import pytest
 from src.matching.filters import hard_filter, german_to_rank
 from src.matching.profile import CandidateProfile
 
@@ -45,6 +46,10 @@ def test_rank_words():
     assert german_to_rank("gut") == 4
 
 
+def test_rank_hervorragend():
+    assert german_to_rank("hervorragend") == 6
+
+
 def test_rank_very_good():
     assert german_to_rank("very good") == 5
     assert german_to_rank("VERY GOOD") == 5
@@ -59,8 +64,26 @@ def test_rank_ignores_case_and_extra_text():
     assert german_to_rank("SEHR GUT") == 5
 
 
-def test_rank_two_levels_takes_higher():
-    assert german_to_rank("B1/B2") == 4
+def test_rank_two_levels_takes_lower():
+    assert german_to_rank("B1/B2") == 3
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("C1 (gut)", 5),
+        ("gute Deutschkenntnisse von Vorteil", None),
+        ("C1 wünschenswert", None),
+        ("Deutsch", None),
+        ("B2/C1", 4),
+        ("fluent German", 6),
+        ("fliessend", 6),
+        ("Muttersprachniveau", 6),
+        ("proficient German", 5),
+    ],
+)
+def test_german_rank_handles_qualifications(text, expected):
+    assert german_to_rank(text) == expected
 
 
 def test_rank_unknown_is_none():

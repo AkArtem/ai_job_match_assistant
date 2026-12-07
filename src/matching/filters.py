@@ -1,29 +1,22 @@
+import re
 def german_to_rank(text):
-    if not text or len(text) == 0:
+    if not text:
         return None
     text = text.lower()
 
     if ("oder englisch" in text or "oder deutsch" in text
             or "or english" in text or "or german" in text):
         return None
-    if "fließend" in text or "verhandlungssicher" in text or "ausgezeichnet" in text or "muttersprachlich" in text:
-        return 6
-    elif "sehr gut" in text or "very good" in text or "sicher" in text:
-        return 5
-    elif "gut" in text:
-        return 4
-    elif "c2" in text:
-        return 6
-    elif "c1" in text:
-        return 5
-    elif "b2" in text:
-        return 4
-    elif "b1" in text:
-        return 3
-    elif "a2" in text:
-        return 2
-    elif "a1" in text:
-        return 1
+    if "wünschenswert" in text or "von vorteil" in text:
+        return None
+
+    cefr_ranks = {"a1": 1, "a2": 2, "b1": 3, "b2": 4, "c1": 5, "c2": 6}
+    cefr_levels = re.findall(r"\b(a1|a2|b1|b2|c1|c2)\b", text)
+    if cefr_levels:
+        return min(cefr_ranks[level] for level in cefr_levels)
+    for terms, rank in ((("fließend", "fliessend", "verhandlungssicher", "ausgezeichnet", "hervorragend", "muttersprach", "fluent", "excellent"), 6), (("sehr gut", "very good", "sicher", "proficient", "business proficiency"), 5), (("gut",), 4)):
+        if any(term in text for term in terms):
+            return rank
     return None
 
 def hard_filter(jobs, profile): 
