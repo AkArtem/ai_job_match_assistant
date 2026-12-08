@@ -46,7 +46,7 @@ def search(query_text, n=5, collection=collection):
 
 
 if __name__ == "__main__":
-    with open("data/processed/jobs_extracted.json", "r", encoding="utf-8") as f:
+    with open("data/public/jobs_austria.json", "r", encoding="utf-8") as f:
         jobs = json.load(f)
     add_jobs(jobs)
     print(collection.count())

@@ -2,7 +2,7 @@ import json
 from pydantic import ValidationError
 from src.extraction.models import Job
 
-def load_jobs(path="data/processed/jobs_extracted.json"):
+def load_jobs(path="data/public/jobs_austria.json"):
     count = 0
     results = []
     ids = []

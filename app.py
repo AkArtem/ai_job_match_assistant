@@ -1,24 +1,24 @@
 import streamlit as st
 from src.loader import load_jobs
-from src.retrieval.store import client, search
+from src.retrieval.store import search
 from src.matching.filters import hard_filter
 from src.matching.profile import MY_PROFILE, PROFILE_B
 from pipeline import profile_to_text
 from src.generation.explain import explain_match
+from build_index_de import build_index_if_empty
 
 st.set_page_config(page_title="AI Job Match Assistant", layout="wide")
 
 @st.cache_resource
 def get_jobs(path):
     jobs, _ = load_jobs(path)
-    if path == "data/processed/jobs_extracted_de.json":
-        jobs = [job for job in jobs if str(job.get("id")) not in {"248", "340"}]
+    jobs = [job for job in jobs if str(job.get("id")) not in {"248", "340"}]
     jobs_by_id = {job["id"]: job for job in jobs if job.get("id")}
     return jobs, jobs_by_id
 
 @st.cache_resource
-def get_collection(name):
-    return client.get_or_create_collection(name=name, metadata={"hnsw:space": "cosine"})
+def get_collection(name, path, exclude_ids):
+    return build_index_if_empty(name, path, exclude_ids)
 
 st.title("AI Job Match Assistant")
 st.caption("Find relevant job opportunities based on your candidate profile")
@@ -27,8 +27,8 @@ PROFILES = {
     "B: Graduate (40 h/week)": PROFILE_B,
 }
 DATASETS = {
-    "Austria": ("data/processed/jobs_extracted.json", "jobs"),
-    "Germany": ("data/processed/jobs_extracted_de.json", "jobs_de"),
+    "Austria": ("data/public/jobs_austria.json", "jobs"),
+    "Germany": ("data/public/jobs_germany.json", "jobs_de"),
 }
 DATASET_LABELS = {
     "Austria (165 jobs)": "Austria",
@@ -40,7 +40,7 @@ dataset_label = st.selectbox("Dataset", list(DATASET_LABELS))
 dataset_name = DATASET_LABELS[dataset_label]
 dataset_path, collection_name = DATASETS[dataset_name]
 jobs, jobs_by_id = get_jobs(dataset_path)
-col = get_collection(collection_name)
+col = get_collection(collection_name, dataset_path, exclude_ids={"248", "340"})
 profile = PROFILES[choice]
 n = st.slider("Number of results", 3, 10, 5)
 clicked = st.button("Find matches", type="primary")

@@ -1,6 +1,5 @@
-from sentence_transformers import SentenceTransformer
 import json
-model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
+
 def job_to_text(job):
     result =[]
     if job.get("title"):
@@ -15,9 +14,14 @@ def job_to_text(job):
         result.append(job.get("location"))
     all_job = ", ".join(result)
     return all_job
-
+_model = None
 def embed(texts):
-    return model.encode(texts)
+    global _model
+    if _model is None:
+        from sentence_transformers import SentenceTransformer
+        
+        _model = SentenceTransformer("paraphrase-multilingual-MiniLM-L12-v2")
+    return _model.encode(texts)
         
 if __name__ == "__main__":
     data = json.load(open("data/processed/jobs_extracted.json", "r", encoding="utf-8"))

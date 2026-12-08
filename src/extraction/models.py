@@ -4,7 +4,7 @@ class Job(BaseModel):
     id: str | None = None
     source: str | None = None
     url: str | None = None
-    raw_text: str
+    raw_text: str| None = None
     title: str | None = None
     company: str | None = None
     location: str | None = None
