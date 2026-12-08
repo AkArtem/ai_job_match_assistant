@@ -1,20 +1,8 @@
 import json
+from src.text import job_to_text
 
-def job_to_text(job):
-    result =[]
-    if job.get("title"):
-        result.append(job.get("title"))
-    if job.get("required_skills"):
-        result.append(", ".join(job.get("required_skills") or []))
-    if job.get("education"):
-        result.append(job.get("education"))
-    if job.get("required_experience"):
-        result.append(job.get("required_experience"))
-    if job.get("location"):
-        result.append(job.get("location"))
-    all_job = ", ".join(result)
-    return all_job
 _model = None
+
 def embed(texts):
     global _model
     if _model is None:

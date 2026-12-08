@@ -3,7 +3,7 @@ from src.loader import load_jobs
 from src.retrieval.store import search
 from src.matching.filters import hard_filter
 from src.matching.profile import MY_PROFILE, PROFILE_B
-from pipeline import profile_to_text
+from src.text import profile_to_text
 from src.generation.explain import explain_match
 from build_index_de import build_index_if_empty
 

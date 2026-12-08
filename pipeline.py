@@ -2,12 +2,7 @@ from src.loader import load_jobs
 from src.retrieval.store import search, collection
 from src.matching.filters import hard_filter
 from src.matching.profile import MY_PROFILE
-
-def profile_to_text(profile):
-    text = ", ".join(profile.skills)
-    summary = profile.summary + " Skills: " + text
-    return summary
-
+from src.text import profile_to_text
 
 def find_matches(profile, n=3, use_filter=True):
     jobs, _ = load_jobs()

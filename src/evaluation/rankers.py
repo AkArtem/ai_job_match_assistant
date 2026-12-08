@@ -2,7 +2,7 @@ import re
 
 def rank_by_embeddings(jobs, profile):
     from src.retrieval.store import search, collection
-    from pipeline import profile_to_text
+    from src.text import profile_to_text
 
     ids = {job["id"] for job in jobs}
     results = search(profile_to_text(profile), n=collection.count())
@@ -23,8 +23,7 @@ def rank_by_skill_overlap(jobs, profile):
     return sorted(job_ids, key=lambda job_id: scores[job_id], reverse=True)
 
 def rank_by_bm25(jobs, profile):
-    from src.retrieval.embedder import job_to_text
-    from pipeline import profile_to_text
+    from src.text import job_to_text, profile_to_text
     from rank_bm25 import BM25Okapi
     bm25 = BM25Okapi([re.findall(r"\w+", text.lower()) for text in [job_to_text(job) for job in jobs]])
     query = re.findall(r"\w+", profile_to_text(profile).lower())
@@ -35,8 +34,8 @@ def rank_by_bm25(jobs, profile):
 
 def rank_by_exact_cosine(jobs, profile):
     import numpy as np
-    from src.retrieval.embedder import embed, job_to_text
-    from pipeline import profile_to_text
+    from src.retrieval.embedder import embed
+    from src.text import job_to_text, profile_to_text
 
     job_texts = [job_to_text(job) for job in jobs]
     job_vectors = np.array(embed(job_texts))
