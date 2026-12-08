@@ -1,3 +1,4 @@
+![CI](https://github.com/AkArtem/ai_job_match_assistant/actions/workflows/ci.yml/badge.svg)
 # AI Job Match Assistant
 
 A RAG project that compares real job postings with a candidate profile. It extracts structured requirements from unstructured vacancy text, retrieves relevant roles with multilingual embeddings, applies hard-fit checks (language, working hours, employment type), and will generate a match explanation with skill gaps.
