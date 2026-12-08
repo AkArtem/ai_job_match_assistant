@@ -1,6 +1,8 @@
 import chromadb
 from src.retrieval.store import add_jobs
+import pytest
 
+@pytest.mark.slow
 def test_add_jobs_twice_no_duplicates():
     jobs = [
         {"id": "t1", "title": "Data Scientist", "required_skills": ["Python", "SQL"], "location": "Linz"},
