@@ -1,72 +1,79 @@
 ## Data and labels
 - 165 real job postings from Austria (karriere.at, LinkedIn). 135 of them are labelled for one candidate profile (German A2, English C1, max 20 h/week, data/ML Werkstudent).
 - **Constraint labels ("would I apply now, and is it realistic")**
-- **Topic labels (0/1/2)**: (2 = exactly, 1 = nearby, 0 = other). These labels test ranking only, because the filter has already removed everything that is not allowed.
-- Split with a fixed seed, by class: **tune 90 postings (22 fit), hold-out 45 postings (12 fit)**. The hold-out set was evaluated once.
+- **Topic labels (0/1/2)**: (2 = exactly, 1 = nearby, 0 = other). Only the content of the posting counts, constraints (German level, hours) are ignored. These labels are independent of the filter rules.
+- Split with a fixed seed, by class: **tune 90 postings (22 fit), hold-out 45 postings (12 fit)**. The split is by posting, not by company: 11 companies appear in both parts.
 - One profile, a small number of positives, one person labelling. Numbers are indicative, not proof.
 
+## How the hold-out set was used
+- No method or parameter was chosen based on either split.
+- The hold-out set was first evaluated in an earlier version. After two bugs were fixed (BM25 tokenization, see below) it was evaluated **once more, on 7 Dec 2026, with the final code**. The numbers below are from that run. It will not be run again.
+
 ## Methods
-- **embeddings**: `paraphrase-multilingual-MiniLM-L12-v2`, query = profile summary + skills, cosine similarity in ChromaDB.
+- **embeddings**: `paraphrase-multilingual-MiniLM-L12-v2`, query = profile summary + skills. For evaluation the cosine similarity is computed exactly with numpy. The app uses ChromaDB (approximate search), which gave slightly different numbers between runs (differences of about 0.1 in mean rank), so it is not used for evaluation.
 - **skill overlap**: number of profile skills found in required + preferred skills of the posting.
-- **BM25**: word match between profile text and posting text.
+- **BM25**: word match between profile text and posting text. A tokenization bug (punctuation stuck to words in the query and in the postings) was fixed. The effect was small (topic labels, mean rank 24.2 before, 22.0 after, which is within noise).
 - **random**: expected value for a random order.
 - Candidates are shuffled with a fixed seed before ranking, so ties cannot favour fit postings.
 
-## Results: constraint labels
+## Results: constraint labels (all methods rank the same postings)
 Tune (90 postings, 22 fit; with filter 27 postings remain, 0 fits lost)
 
 | method | filter | precision@5 | mean fit rank |
 |---|---|---|---|
-| embeddings | no | 0.60 | 41.68 |
+| embeddings (exact) | no | 0.60 | 42.27 |
 | skill overlap | no | 0.60 | 41.32 |
-| BM25 | no | 0.60 | 34.00 |
+| BM25 | no | 0.60 | 33.73 |
 | random | no | 0.24 | 45.50 |
-| embeddings | yes | 0.80 | 13.55 |
+| embeddings (exact) | yes | 0.80 | 13.55 |
 | skill overlap | yes | 1.00 | 13.05 |
-| BM25 | yes | 1.00 | 13.27 |
+| BM25 | yes | 0.80 | 13.68 |
 | random | yes | about 0.81 | 14.00 |
+
+Exact cosine and the ChromaDB search gave the same numbers on tune in this run.
 
 Hold-out (45 postings, 12 fit; with filter 13 postings remain, 0 fits lost)
 
 | method | filter | precision@5 | mean fit rank |
 |---|---|---|---|
-| embeddings | no | 0.40 | 23.33 |
+| embeddings (exact) | no | 0.40 | 23.33 |
 | skill overlap | no | 0.20 | 23.08 |
-| BM25 | no | 0.80 | 13.92 |
+| BM25 | no | 0.80 | 15.33 |
 | random | no | 0.27 | 23.00 |
-| embeddings | yes | 0.80 | 7.33 |
+| embeddings (exact) | yes | 0.80 | 7.33 |
 | skill overlap | yes | 1.00 | 6.92 |
-| BM25 | yes | 1.00 | 6.58 |
+| BM25 | yes | 1.00 | 6.67 |
 | random | yes | about 0.92 | 7.00 |
 
-## Results: topic labels (ranking among postings that pass the filter)
-Tune (27 postings: 4 with score 2, 14 with score >= 1)
+## Results: topic labels (all labelled postings, no filter)
+Tune (90 postings: 18 with score 2, 43 with score >= 1)
 
 | method | score >= 2: p@5 / mean rank | score >= 1: p@5 / mean rank |
 |---|---|---|
-| embeddings | 0.60 / 3.00 | 1.00 / 9.50 |
-| skill overlap | 0.40 / 12.50 | 1.00 / 12.86 |
-| BM25 | 0.20 / 8.00 | 1.00 / 9.36 |
-| random | 0.15 / 14.00 | 0.52 / 14.00 |
+| embeddings (exact) | 1.00 / 18.61 | 1.00 / 31.09 |
+| skill overlap | 0.40 / 39.89 | 0.80 / 37.77 |
+| BM25 | 0.80 / 22.00 | 1.00 / 31.91 |
+| random | 0.20 / 45.50 | 0.48 / 45.50 |
 
-Hold-out (12 postings: 3 with score 2, 10 with score >= 1)
+Hold-out (45 postings: 15 with score 2, 26 with score >= 1)
 
 | method | score >= 2: p@5 / mean rank | score >= 1: p@5 / mean rank |
 |---|---|---|
-| embeddings | 0.40 / 5.33 | 1.00 / 6.30 |
-| skill overlap | 0.40 / 3.33 | 0.80 / 6.10 |
-| BM25 | 0.20 / 5.00 | 0.80 / 6.40 |
-| random | 0.25 / 6.50 | 0.83 / 6.50 |
+| embeddings (exact) | 0.60 / 11.20 | 1.00 / 16.73 |
+| skill overlap | 1.00 / 11.07 | 1.00 / 17.88 |
+| BM25 | 0.40 / 13.40 | 1.00 / 16.19 |
+| random | 0.33 / 23.00 | 0.58 / 23.00 |
 
 ## What this shows
 1. **The hard filter is the robust part.** It removes about 70% of the postings (63 of 90 on tune, 32 of 45 on hold-out) and loses no labelled fit. This is partly by construction, because the constraint labels follow the same rules.
-2. **After the filter, no ranking method is reliably better than random order.** Mean ranks on the hold-out set are within about one position of the random value (6.6-7.3 against 7.0).
-3. **Embeddings looked good on tune topic labels (mean rank 3.0 of 27 for exact matches, random 14.0), but this did not replicate on hold-out** (5.3 of 12, random 6.5). With 4 and 3 positive postings, this is within noise.
-4. **Without the filter, BM25 was clearly best on the hold-out set** (mean rank 13.9 of 45, random 23.0), while embeddings were not better than random (23.3). A likely reason: fit postings are mostly student positions, and BM25 matches words such as "Werkstudent" and "Internship" exactly.
+2. **After the filter, no ranking method is distinguishable from random order.** Only 13 (hold-out) or 27 (tune) postings remain, and mean ranks are close to the random value (hold-out 6.7-7.3 against 7.0).
+3. **On topic labels, embeddings and BM25 are clearly better than random on both splits** (hold-out mean rank 11.2 and 13.4 against 23.0; tune 18.6 and 22.0 against 45.5). But the order of the methods is not stable: skill overlap was close to random on tune (39.9) and as good as embeddings on hold-out (11.1 against 11.2). With 15-18 relevant postings and p@5 in steps of 0.2, I do not claim that any method is best.
+4. **Without the filter, on constraint labels, BM25 was better than embeddings on both splits** (tune 33.7 against 42.3, hold-out 15.3 against 23.3), and embeddings were not better than random. A likely reason: fit postings are mostly student positions, and BM25 matches words such as "Werkstudent" and "Internship" exactly. These labels are partly rule-based, so this is weak evidence.
 
 ## Limitations
 - One profile, one labeller, very few positives.
-- 96 of 135 constraint labels are rule-based (see above). Filter results on them are optimistic.
+- 96 of 135 constraint labels are rule-based. Filter results on them are optimistic.
+- The split is by posting, so 11 companies appear in both tune and hold-out. This can make hold-out results slightly optimistic.
 - Posting texts are from Austria only (mostly karriere.at). Extraction: postings 001-039 by `gemini-3.1-flash-lite`, the rest by `gemini-3.5-flash-lite`.
 - The filter is conservative (unknown values are kept), so false positives remain. A few extraction errors are known (for example "advantage" copied into `min_german`).
-- Generated match explanations (`match_score`) have not been evaluated against labels.
+- Generated match explanations (`match_score`) have not been evaluated against labels. They can also contain invented details: for posting 005 the model listed "fluent German" as a gap, although the text has no language requirement.
