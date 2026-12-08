@@ -6,6 +6,12 @@ from src.matching.profile import MY_PROFILE, PROFILE_B
 from src.text import profile_to_text
 from src.generation.explain import explain_match
 from build_index_de import build_index_if_empty
+import os
+try:
+    if "GEMINI_API_KEY" in st.secrets:
+        os.environ["GEMINI_API_KEY"] = st.secrets["GEMINI_API_KEY"]
+except Exception:
+    pass
 
 st.set_page_config(page_title="AI Job Match Assistant", layout="wide")
 
