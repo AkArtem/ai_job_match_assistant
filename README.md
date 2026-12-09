@@ -1,43 +1,57 @@
 ![CI](https://github.com/AkArtem/ai_job_match_assistant/actions/workflows/ci.yml/badge.svg)
+
+**Live demo:** https://ai-job-match-assistant.streamlit.app/ (the first load can take a minute)
+
 # AI Job Match Assistant
 
-A RAG project that compares real job postings with a candidate profile. It extracts structured requirements from unstructured vacancy text, retrieves relevant roles with multilingual embeddings, applies hard-fit checks (language, working hours, employment type), and will generate a match explanation with skill gaps.
+This app compares real job postings with a candidate profile and helps find relevant opportunities. For each result, it can also generate an explanation of matching skills and possible gaps using Gemini.
 
-The goal is not just a chatbot, but to understand where retrieval and generation succeed or fail. Evaluation will use my own real "would apply / fits" labels.
+The data: 165 postings from Austria and 229 from Germany.
 
-**Status: work in progress** Numbers below are measured on 20 vacancies only and are indicative, not conclusions.
+![App](docs/screenshot.png)
 
-## Pipeline
+## How it works
 
-1. **Extraction**: vacancy text -> Gemini (`gemini-3.1-flash-lite`, temperature 0) -> validated Pydantic `Job` (`src/extraction`).
-2. **Embeddings**: `paraphrase-multilingual-MiniLM-L12-v2`, 384-dim vectors (`src/retrieval/embedder.py`). Each job is turned into a short text (title, skills, education, experience, location), because the model truncates long input.
-3. **Vector store**: ChromaDB, cosine distance, `upsert` by job id so re-indexing does not create duplicates (`src/retrieval/store.py`).
-4. **Search**: query -> same model -> top-n by cosine similarity (`search` in `store.py`).
-5. **Hard filters** (planned): German level, full-time, minimum hours. Kept separate from semantic search on purpose.
-6. **Match explanation** (planned): LLM with structured output.
-7. **Evaluation** (planned): labelled vacancies, tune/holdout split, baselines (skill overlap, BM25).
+1. **Extraction:** Gemini extracts structured information from the vacancy text, such as skills, language requirements and working hours.
+2. **Embeddings:** `paraphrase-multilingual-MiniLM-L12-v2` converts vacancies and the candidate profile into 384-dimensional vectors.
+3. **Hard filter:** Python rules check German level, employment type and weekly working hours. Vacancies with unknown values are kept.
+4. **Ranking:** the remaining vacancies are sorted by cosine similarity to the profile.
+5. **Explanation:** Gemini writes a short summary of matching skills and possible gaps.
 
-## Findings so far
+Filter and ranking are separate because semantic similarity alone cannot tell whether a candidate meets practical requirements. For example, a search for a Werkstudent role returned a Senior Data Analyst position at the top.
 
-- **Model choice.** EN<->DE similarity of the same sentence: multilingual model 0.93 / 0.92 / 0.82, English-only `all-MiniLM-L6-v2` 0.57 / 0.39 / 0.16. Vacancies come in German and English, so the multilingual model is used.
-- **Semantic search ignores seniority, language and employment type.** For the query "Werkstudent data analytics Python SQL" the top result was a Senior Data Analyst role. This is why hard filters are a separate step.
-- **Similarity is not an absolute score.** An unrelated query ("warehouse worker forklift") still gave ~0.24 for its best match, so no fixed threshold is used; results are ranked.
-
-## Setup
+## Run locally
 
 ```
 pip install -r requirements.txt
 ```
 
-Create a `.env` file with `GEMINI_API_KEY=...` (never commit it).
+Create a `.env` file with `GEMINI_API_KEY=...`, then:
 
 ```
-python run_extraction.py          # extract structured jobs
-python -m src.retrieval.store     # build the vector index
-python playground_search.py       # try a search
+streamlit run app.py
+python -m pytest -m "not slow"
 ```
+The vector index is built at the first start.
 
-## Limitations (so far)
+## Results
+For the Austrian evaluation I manually labelled 135 postings for one candidate profile and split them into 90 tuning and 45 hold-out examples.
 
-- 20 vacancies, one candidate profile (mine), so results are not general.
-- Extraction quality is not yet measured; some fields (language level, hours) are often missing in the source text.
+- **Ranking.** On the hold-out set, embeddings put the postings that match my topic at a mean rank of 11.2, compared with 23.0 for a random order (about 51% lower). Skill overlap and BM25 are in the same range, so I don't claim that embeddings are the best method.
+- **Hard filter.** The filter matters more than the ranking. On the hold-out set it removed 32 of 45 postings without losing any labelled fit. Be careful with this number: many of my constraint labels follow the same rules as the filter.
+- After the filter, only 13 postings are left, and no ranking method is clearly better than a random order.
+
+The full methodology and tables are in [`docs/evaluation.md`](docs/evaluation.md).
+
+
+## Limitations
+
+- **Small evaluation data.** Two candidate profiles, one person labelling, a limited number of relevant postings.
+- **Explanations are not validated.** The AI score is not compared with labels.
+- **Limited explanations.** The app allows up to 5 AI explanations per session.
+- **Extraction errors.** A few fields were extracted wrongly. The filter keeps unknown values, so some unsuitable postings remain.
+- **Public data.** `data/public` contains only extracted fields, not the original posting texts.
+
+## License
+
+MIT
