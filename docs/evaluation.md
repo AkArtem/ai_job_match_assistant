@@ -64,16 +64,30 @@ Hold-out (45 postings: 15 with score 2, 26 with score >= 1)
 | BM25 | 0.40 / 13.40 | 1.00 / 16.19 |
 | random | 0.33 / 23.00 | 0.58 / 23.00 |
 
+## Results: Germany (profile B, evaluated once)
+A second, fresh set: 231 postings from StepStone (collected with junior and entry-level queries), 2 student positions excluded, 77 postings with topic labels (single labeller, same rules as for Austria). Profile B: graduate, German B1, English C1, up to 40 h/week, full-time accepted. The hard filter removed 5 of 77 postings, one of them with topic score 2. Ranking was done on the 72 postings that passed the filter (39 with score 2 and 62 with score >= 1, derived from the random baseline).
+
+| method | score >= 2: p@5 / mean rank | score >= 1: p@5 / mean rank |
+|---|---|---|
+| embeddings (exact) | 1.00 / 22.74 | 1.00 / 32.95 |
+| skill overlap | 1.00 / 24.00 | 1.00 / 33.69 |
+| BM25 | 0.80 / 26.31 | 1.00 / 34.37 |
+| random | 0.54 / 36.50 | 0.86 / 36.50 |
+
+Precision@5 is not informative here, because 54% (score >= 2) and 86% (score >= 1) of the postings are relevant, so even a random order scores high. The mean rank is the useful number.
+
 ## What this shows
 1. **The hard filter is the robust part.** It removes about 70% of the postings (63 of 90 on tune, 32 of 45 on hold-out) and loses no labelled fit. This is partly by construction, because the constraint labels follow the same rules.
-2. **After the filter, no ranking method is distinguishable from random order.** Only 13 (hold-out) or 27 (tune) postings remain, and mean ranks are close to the random value (hold-out 6.7-7.3 against 7.0).
+2. **After the filter, no ranking method is distinguishable from random order on the Austria sets (profile A).** Only 13 (hold-out) or 27 (tune) postings remain, and mean ranks are close to the random value (hold-out 6.7-7.3 against 7.0).
 3. **On topic labels, embeddings and BM25 are clearly better than random on both splits** (hold-out mean rank 11.2 and 13.4 against 23.0; tune 18.6 and 22.0 against 45.5). But the order of the methods is not stable: skill overlap was close to random on tune (39.9) and as good as embeddings on hold-out (11.1 against 11.2). With 15-18 relevant postings and p@5 in steps of 0.2, I do not claim that any method is best.
 4. **Without the filter, on constraint labels, BM25 was better than embeddings on both splits** (tune 33.7 against 42.3, hold-out 15.3 against 23.3), and embeddings were not better than random. A likely reason: fit postings are mostly student positions, and BM25 matches words such as "Werkstudent" and "Internship" exactly. These labels are partly rule-based, so this is weak evidence.
+5. **On the Germany set, all three methods rank better than random for score >= 2** (mean rank 22.7 to 26.3 against 36.5), and the order is the same as in Austria: embeddings first, then skill overlap, then BM25. Relative to random (mean rank divided by the random value, lower is better), embeddings are 0.41 (Austria tune), 0.49 (Austria hold-out) and 0.62 (Germany), so they are best or tied best on all three sets. The gaps between methods are small, the number of relevant postings is small, and I did not run a significance test, so I do not claim that embeddings are better than the other methods. For score >= 1 the effect is weak (32.95 against 36.5).
+6. **The filter is not free.** On the Germany set it removed 1 of 40 relevant postings (2.5%); the reason has not been checked yet.
 
 ## Limitations
 - One profile, one labeller, very few positives.
 - 96 of 135 constraint labels are rule-based. Filter results on them are optimistic.
 - The split is by posting, so 11 companies appear in both tune and hold-out. This can make hold-out results slightly optimistic.
-- Posting texts are from Austria only (mostly karriere.at). Extraction: postings 001-039 by `gemini-3.1-flash-lite`, the rest by `gemini-3.5-flash-lite`.
+- Posting texts come from Austria (mostly karriere.at) and Germany (StepStone). The Germany set was collected with entry-level data/ML queries, so many postings are already relevant (base rate 54% for score 2), which makes the ranking task easier than a random sample of the market. Extraction: postings 001-039 by `gemini-3.1-flash-lite`, the rest by `gemini-3.5-flash-lite`.
 - The filter is conservative (unknown values are kept), so false positives remain. A few extraction errors are known (for example "advantage" copied into `min_german`).
 - Generated match explanations (`match_score`) have not been evaluated against labels. They can also contain invented details: for posting 005 the model listed "fluent German" as a gap, although the text has no language requirement.
