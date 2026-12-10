@@ -8,8 +8,9 @@ from src.generation.explain import explain_match
 from build_index_de import build_index_if_empty, EXCLUDED_GERMANY_IDS
 import os
 try:
-    if "GEMINI_API_KEY" in st.secrets:
-        os.environ["GEMINI_API_KEY"] = st.secrets["GEMINI_API_KEY"]
+    for name in ("GEMINI_API_KEY", "GEMINI_MODEL"):
+        if name in st.secrets:
+            os.environ[name] = st.secrets[name]
 except Exception:
     pass
 
