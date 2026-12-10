@@ -134,15 +134,19 @@ def test_removes_full_time_variants():
     jobs = [
         make_job(id="001", employment_type="Vollzeit (Festanstellung)"),
         make_job(id="002", employment_type="Full Time"),
-        make_job(id="003", employment_type="Permanent"),
     ]
     kept, removed = hard_filter(jobs, profile)
     assert kept == []
     assert removed == [
         ("001", "employment_type"),
         ("002", "employment_type"),
-        ("003", "employment_type"),
     ]
+
+
+def test_permanent_is_not_full_time():
+    kept, removed = hard_filter([make_job(employment_type="Permanent")], profile)
+    assert len(kept) == 1
+    assert removed == []
 
 
 def test_keeps_part_time_or_full_time():
@@ -229,3 +233,44 @@ def test_full_time_kept_if_profile_accepts_full_time():
     kept, removed = hard_filter([make_job(employment_type="Vollzeit")], full_time_profile)
     assert len(kept) == 1
     assert removed == []
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Deutsch wünschenswert", None),
+        ("ausgezeichnete Deutschkenntnisse erwünscht", None),
+        ("German is a plus", None),
+        ("fluent in English, German is a plus", None),
+        ("excellent English, basic German", None),
+        ("Muttersprachler Englisch, Deutsch gut", 4),
+        ("Deutschkenntnisse C1 erforderlich, Englisch von Vorteil", 5),
+        ("Kenntnisse in Informationssicherheit", None),
+        ("sicheres Deutsch", 5),
+        ("Deutsch und Englisch fließend", 6),
+        ("Deutsch B1 bis C1", 3),
+        ("Grundkenntnisse Deutsch", None),
+        ("Deutschkenntnisse in Wort und Schrift", None),
+    ],
+)
+def test_german_rank_edge_cases_from_audit(text, expected):
+    assert german_to_rank(text) == expected
+
+
+def test_both_full_and_part_time_ignores_full_time_hours():
+    job = make_job(employment_type="Vollzeit, Teilzeit", min_hours_per_week=38)
+    kept, removed = hard_filter([job], profile)
+    assert len(kept) == 1
+
+
+def test_both_full_and_part_time_still_checks_part_time_minimum():
+    job = make_job(employment_type="Vollzeit, Teilzeit", min_hours_per_week=30)
+    kept, removed = hard_filter([job], profile)
+    assert kept == []
+    assert removed == [("001", "max_hours_per_week")]
+
+
+def test_only_full_time_hours_still_removed():
+    job = make_job(employment_type="Internship", min_hours_per_week=38)
+    kept, removed = hard_filter([job], profile)
+    assert kept == []
