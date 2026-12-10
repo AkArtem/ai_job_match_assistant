@@ -1,6 +1,7 @@
 import json
 from src.retrieval.store import client, add_jobs
 
+EXCLUDED_GERMANY_IDS = {"248", "340"}
 
 def build_index_if_empty(collection_name, path, exclude_ids=()):
     collection = client.get_or_create_collection(
@@ -23,7 +24,7 @@ def build_index_de_if_empty(collection_de=None):
         if collection_de.count() == 0:
             with open("data/public/jobs_germany.json", "r", encoding="utf-8") as f:
                 jobs = json.load(f)
-            jobs = [job for job in jobs if str(job.get("id")) not in {"248", "340"}]
+            jobs = [job for job in jobs if str(job.get("id")) not in EXCLUDED_GERMANY_IDS]
             add_jobs(jobs, collection=collection_de)
         print(collection_de.count())
         return collection_de
@@ -31,7 +32,7 @@ def build_index_de_if_empty(collection_de=None):
     return build_index_if_empty(
         "jobs_de",
         "data/public/jobs_germany.json",
-        exclude_ids={"248", "340"},
+        exclude_ids=EXCLUDED_GERMANY_IDS,
     )
 
 
