@@ -6,7 +6,8 @@
 - One profile, a small number of positives, one person labelling. Numbers are indicative, not proof.
 
 ## How the hold-out set was used
-- No method or parameter was chosen based on either split.
+- No ranking method or setting was chosen based on either split.
+- **The filter rules were edited after the first evaluation.** The first results were written on 3 Dec 2026 (commit 326da04). After that the filter was changed on 4 Dec (f58a77d, employment type and German wording) and on 7 Dec (83322d5, `german_to_rank`). I looked at how real postings are worded when I made these changes, so the filter results on the constraint labels are optimistic. The "0 fits lost" result is not an independent test of the filter.
 - The hold-out set was first evaluated in an earlier version. After two bugs were fixed (BM25 tokenization, see below) it was evaluated **once more, on 7 Dec 2026, with the final code**. The numbers below are from that run. It will not be run again.
 
 ## Methods
@@ -83,6 +84,19 @@ Precision@5 is not informative here, because 54% (score >= 2) and 86% (score >= 
 4. **Without the filter, on constraint labels, BM25 was better than embeddings on both splits** (tune 33.7 against 42.3, hold-out 15.3 against 23.3), and embeddings were not better than random. A likely reason: fit postings are mostly student positions, and BM25 matches words such as "Werkstudent" and "Internship" exactly. These labels are partly rule-based, so this is weak evidence.
 5. **On the Germany set, all three methods rank better than random for score >= 2** (mean rank 22.7 to 26.3 against 36.5), and the order is the same as in Austria: embeddings first, then skill overlap, then BM25. Relative to random (mean rank divided by the random value, lower is better), embeddings are 0.41 (Austria tune), 0.49 (Austria hold-out) and 0.62 (Germany), so they are best or tied best on all three sets. The gaps between methods are small, the number of relevant postings is small, and I did not run a significance test, so I do not claim that embeddings are better than the other methods. For score >= 1 the effect is weak (32.95 against 36.5).
 6. **The filter is not free.** On the Germany set it removed 1 of 40 relevant postings (2.5%); the reason has not been checked yet.
+
+## Changes after the evaluation (9 Dec 2026)
+- `sicher` was matched inside other words ("Informationssicherheit" gave C1). It now matches only whole words.
+- "Permanent" (a contract type) is no longer treated as full-time.
+- English parts of the field are ignored: "fluent in English, German is a plus" no longer gives C2.
+- "erwünscht", "a plus", "nice to have", "preferred" and "advantage" count as soft wording.
+- If a posting offers both full-time and part-time, hours of 35 or more are treated as full-time hours and do not remove the posting. Smaller values (for example "Teilzeit ab 30 Stunden") are still checked. This is a heuristic.
+- Effect on the data (no labels used): Austria, profile A: 43 postings kept instead of 40 (038 and 093 by the hours rule, 147 by "Permanent"). Germany, profile B: no change (72).
+
+## Known problems that are not fixed
+- Weekly hours are stored as whole numbers, so "38,5 hours" became 38 in the data (found in 4 postings). One real extraction error was found: posting 052 has 25 to 39 hours, the text says 38,5. The field type was not changed because the data was not extracted again.
+- The model sometimes turns words like "sehr gute Kenntnisse" into a CEFR level (B2, C2). This is a guess and it is not consistent between postings.
+- `german_to_rank` turns "gut" into B2 and "sehr gut" into C1. This is my own assumption, not an official table. The English "good" is not handled.
 
 ## Limitations
 - One profile, one labeller, very few positives.
