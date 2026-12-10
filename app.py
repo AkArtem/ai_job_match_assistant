@@ -130,7 +130,6 @@ if "kept" in st.session_state:
                     st.rerun()
                 except Exception as e:
                     st.warning("Explanation unavailable, try later")
-                    st.code(f"{type(e).__name__}: {str(e)[:300]}")
             st.divider()
     st.write(f"Showing {len(displayed)} of {len(kept)} jobs")
     st.caption(f"Explanations used: {st.session_state['explain_count']}/{LIMIT}")
